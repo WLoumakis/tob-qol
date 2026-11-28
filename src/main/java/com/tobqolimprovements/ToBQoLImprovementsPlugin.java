@@ -20,7 +20,6 @@ import net.runelite.client.util.Text;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.Set;
 
 @Slf4j
@@ -135,15 +134,26 @@ public class ToBQoLImprovementsPlugin extends Plugin
 	{
 		if (isInVerSinhaza())
 		{
+			if (lootChest == null)
+			{
+				return;
+			}
+
+			ObjectComposition chestComposition = getObjectComposition(lootChest.getId());
+			if (chestComposition == null)
+			{
+				return;
+			}
+
 			// Determine if chest has loot and draw an arrow overhead
-			if (lootChest != null && Objects.requireNonNull(getObjectComposition(lootChest.getId())).getId() == 41435 && !chestHasLoot)
+			if (chestComposition.getId() == 41435 && !chestHasLoot)
 			{
 				chestHasLoot = true;
 				client.setHintArrow(lootChest.getWorldLocation());
 			}
 
 			// Clear the arrow if the loot is taken
-			if (lootChest != null && Objects.requireNonNull(getObjectComposition(lootChest.getId())).getId() == 41436 && chestHasLoot)
+			if (chestComposition.getId() == 41436 && chestHasLoot)
 			{
 				chestHasLoot = false;
 				client.clearHintArrow();
@@ -162,6 +172,10 @@ public class ToBQoLImprovementsPlugin extends Plugin
 	private ObjectComposition getObjectComposition(int id)
 	{
 		ObjectComposition objectComposition = client.getObjectDefinition(id);
+		if (objectComposition == null)
+		{
+			return null;
+		}
 		return objectComposition.getImpostorIds() == null ? objectComposition : objectComposition.getImpostor();
 	}
 
@@ -172,7 +186,8 @@ public class ToBQoLImprovementsPlugin extends Plugin
 
 	public boolean isInVerSinhaza()
 	{
-		return VER_SINHAZA_REGIONS.contains(Objects.requireNonNull(client.getLocalPlayer()).getWorldLocation().getRegionID());
+		Player localPlayer = client.getLocalPlayer();
+		return localPlayer != null && VER_SINHAZA_REGIONS.contains(localPlayer.getWorldLocation().getRegionID());
 	}
 
 	@Subscribe
